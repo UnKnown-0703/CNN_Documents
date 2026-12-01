@@ -1,0 +1,62 @@
+hostname CORE-1
+ip routing
+ipv6 unicast-routing
+class-map match-any VOICE
+ match dscp ef
+ exit
+class-map match-any VIDEO
+ match dscp af41
+ exit
+policy-map CAMPUS-QUEUES
+ class VOICE
+  priority percent 20
+  exit
+ class VIDEO
+  bandwidth percent 30
+  exit
+ exit
+policy-map BACKBONE-SHAPER
+ class class-default
+  shape average 10000000
+  service-policy CAMPUS-QUEUES
+  exit
+ exit
+interface GigabitEthernet1
+ description To DIST-A
+ ip address 10.255.0.2 255.255.255.252
+ ipv6 address 2001:db8:7:f001::2/64
+ ip ospf 10 area 0
+ ipv6 ospf 10 area 0
+ ip ospf network point-to-point
+ ipv6 ospf network point-to-point
+ ip ospf cost 10
+ ipv6 ospf cost 10
+ service-policy output BACKBONE-SHAPER
+ no shutdown
+ exit
+interface GigabitEthernet2
+ description To DIST-B
+ ip address 10.255.0.5 255.255.255.252
+ ipv6 address 2001:db8:7:f002::1/64
+ ip ospf 10 area 0
+ ipv6 ospf 10 area 0
+ ip ospf network point-to-point
+ ipv6 ospf network point-to-point
+ ip ospf cost 10
+ ipv6 ospf cost 10
+ service-policy output BACKBONE-SHAPER
+ no shutdown
+ exit
+router ospf 10
+ router-id 10.255.255.2
+ passive-interface default
+ no passive-interface GigabitEthernet1
+ no passive-interface GigabitEthernet2
+ exit
+ipv6 router ospf 10
+ router-id 10.255.255.2
+ passive-interface default
+ no passive-interface GigabitEthernet1
+ no passive-interface GigabitEthernet2
+ exit
+end

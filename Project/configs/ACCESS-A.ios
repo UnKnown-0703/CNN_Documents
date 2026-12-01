@@ -1,0 +1,28 @@
+hostname ACCESS-A
+vlan 10
+ name ADMIN
+ exit
+vlan 20
+ name VOICE
+ exit
+interface GigabitEthernet0/0
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ description ADMIN endpoint
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ description VOICE endpoint
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+ exit
+end

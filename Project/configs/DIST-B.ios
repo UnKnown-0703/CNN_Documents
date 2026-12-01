@@ -1,0 +1,86 @@
+hostname DIST-B
+ip routing
+ipv6 unicast-routing
+class-map match-any VOICE
+ match dscp ef
+ exit
+class-map match-any VIDEO
+ match dscp af41
+ exit
+policy-map CAMPUS-QUEUES
+ class VOICE
+  priority percent 20
+  exit
+ class VIDEO
+  bandwidth percent 30
+  exit
+ exit
+policy-map BACKBONE-SHAPER
+ class class-default
+  shape average 10000000
+  service-policy CAMPUS-QUEUES
+  exit
+ exit
+interface GigabitEthernet1
+ description To CORE-1
+ ip address 10.255.0.6 255.255.255.252
+ ipv6 address 2001:db8:7:f002::2/64
+ ip ospf 10 area 0
+ ipv6 ospf 10 area 0
+ ip ospf network point-to-point
+ ipv6 ospf network point-to-point
+ ip ospf cost 10
+ ipv6 ospf cost 10
+ service-policy output BACKBONE-SHAPER
+ no shutdown
+ exit
+interface GigabitEthernet2
+ description To CORE-2
+ ip address 10.255.0.14 255.255.255.252
+ ipv6 address 2001:db8:7:f004::2/64
+ ip ospf 10 area 0
+ ipv6 ospf 10 area 0
+ ip ospf network point-to-point
+ ipv6 ospf network point-to-point
+ ip ospf cost 30
+ ipv6 ospf cost 30
+ service-policy output BACKBONE-SHAPER
+ no shutdown
+ exit
+interface GigabitEthernet3
+ description Trunk to ACCESS-B
+ no shutdown
+ exit
+interface GigabitEthernet3.30
+ encapsulation dot1Q 30
+ description STUDENTS
+ ip address 10.20.1.1 255.255.255.0
+ ipv6 address 2001:db8:7:1401::1/64
+ ip ospf 10 area 20
+ ipv6 ospf 10 area 20
+ no shutdown
+ exit
+interface GigabitEthernet3.40
+ encapsulation dot1Q 40
+ description SERVERS
+ ip address 10.20.2.1 255.255.255.0
+ ipv6 address 2001:db8:7:1402::1/64
+ ip ospf 10 area 20
+ ipv6 ospf 10 area 20
+ no shutdown
+ exit
+router ospf 10
+ router-id 10.255.255.4
+ passive-interface default
+ no passive-interface GigabitEthernet1
+ no passive-interface GigabitEthernet2
+ area 20 range 10.20.0.0 255.255.0.0
+ exit
+ipv6 router ospf 10
+ router-id 10.255.255.4
+ passive-interface default
+ no passive-interface GigabitEthernet1
+ no passive-interface GigabitEthernet2
+ area 20 range 2001:db8:7:1400::/56
+ exit
+end

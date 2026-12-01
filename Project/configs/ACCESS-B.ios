@@ -1,0 +1,28 @@
+hostname ACCESS-B
+vlan 30
+ name STUDENTS
+ exit
+vlan 40
+ name SERVERS
+ exit
+interface GigabitEthernet0/0
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 30,40
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ description STUDENTS endpoint
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ description SERVERS endpoint
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ no shutdown
+ exit
+end
